@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sunaiha Sabir — Creative Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:wght@300;400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c87a;
+    --gold-dark: #8a6a1e;
+    --bg: #0a0806;
+    --bg2: #110e0a;
+    --surface: rgba(201,168,76,0.07);
+    --text: #f5ede0;
+    --text-dim: #a89070;
+    --accent: #c9a84c;
+    --theme-hue: 38;
+  }
+  .theme-rose { --gold:#c97070; --gold-light:#e8a0a0; --gold-dark:#8a3e3e; --accent:#c97070; --theme-hue:0; }
+  .theme-cyan  { --gold:#4ec9c9; --gold-light:#7ae8e8; --gold-dark:#1e8a8a; --accent:#4ec9c9; --theme-hue:180; }
+  .theme-violet{ --gold:#9b70c9; --gold-light:#c2a0e8; --gold-dark:#5a3e8a; --accent:#9b70c9; --theme-hue:270; }
+  .theme-lime  { --gold:#8ac94e; --gold-light:#b8e87a; --gold-dark:#4a8a1e; --accent:#8ac94e; --theme-hue:90; }
+
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:#0a0806;
+    color:var(--text);
+    font-family:'Cormorant Garamond',serif;
+    overflow-x:hidden;
+    cursor:none;
+  }
+
+  /* ─── CUSTOM CURSOR ─── */
+  #cursor{position:fixed;width:10px;height:10px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .1s;mix-blend-mode:screen;}
+  #cursor-ring{position:fixed;width:36px;height:36px;border:1.5px solid var(--gold);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .18s cubic-bezier(.25,.46,.45,.94);mix-blend-mode:screen;}
+  body:hover #cursor-ring{opacity:1;}
+
+  /* ─── THREE.JS CANVAS ─── */
+  #bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+
+  /* ─── NAV ─── */
+  nav{
+    position:fixed;top:0;left:0;width:100%;z-index:100;
+    padding:18px 48px;
+    display:flex;align-items:center;justify-content:space-between;
+    background:linear-gradient(to bottom,rgba(10,8,6,.95),transparent);
+    backdrop-filter:blur(2px);
+  }
+  .nav-logo{
+    font-family:'Playfair Display',serif;
+    font-size:1.35rem;font-weight:900;letter-spacing:.04em;
+    color:var(--gold);text-decoration:none;
+  }
+  .nav-links{display:flex;gap:32px;list-style:none;}
+  .nav-links a{
+    color:var(--text-dim);font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;
+    text-decoration:none;transition:color .3s;font-family:'Space Mono',monospace;
+  }
+  .nav-links a:hover{color:var(--gold);}
+
+  /* ─── THEME SWITCHER ─── */
+  .theme-switcher{display:flex;gap:8px;align-items:center;}
+  .theme-dot{
+    width:14px;height:14px;border-radius:50%;cursor:pointer;
+    border:2px solid transparent;transition:all .3s;
+  }
+  .theme-dot:hover,.theme-dot.active{transform:scale(1.4);border-color:white;}
+  .dot-gold{background:#c9a84c;}
+  .dot-rose{background:#c97070;}
+  .dot-cyan{background:#4ec9c9;}
+  .dot-violet{background:#9b70c9;}
+  .dot-lime{background:#8ac94e;}
+
+  /* ─── MUSIC BUTTON ─── */
+  .music-btn{
+    background:none;border:1px solid var(--gold);color:var(--gold);
+    padding:6px 14px;border-radius:20px;cursor:pointer;font-family:'Space Mono',monospace;
+    font-size:.7rem;letter-spacing:.1em;transition:all .3s;
+  }
+  .music-btn:hover{background:var(--gold);color:#0a0806;}
+
+  /* ─── SECTIONS ─── */
+  section{position:relative;z-index:2;min-height:100vh;}
+
+  /* ─── HERO ─── */
+  #hero{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:120px 24px 80px;
+    min-height:100vh;
+  }
+  .hero-eyebrow{
+    font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.35em;
+    color:var(--gold);text-transform:uppercase;margin-bottom:28px;
+    opacity:0;animation:fadeUp .8s .3s forwards;
+  }
+  .hero-name{
+    font-family:'Playfair Display',serif;
+    font-size:clamp(3.5rem,10vw,8rem);font-weight:900;line-height:.95;
+    letter-spacing:-.02em;
+    background:linear-gradient(135deg,var(--gold-light) 0%,var(--gold) 50%,var(--gold-dark) 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    opacity:0;animation:fadeUp .9s .5s forwards;
+  }
+  .hero-tagline{
+    font-size:clamp(1rem,2.5vw,1.4rem);font-weight:300;letter-spacing:.05em;
+    color:var(--text-dim);margin-top:20px;max-width:600px;font-style:italic;
+    opacity:0;animation:fadeUp .9s .7s forwards;
+  }
+
+  /* ─── PROFILE 3D CARD ─── */
+  .profile-wrap{
+    perspective:900px;margin-top:56px;
+    opacity:0;animation:fadeUp 1s .9s forwards;
+  }
+  .profile-card{
+    width:220px;height:220px;border-radius:50%;
+    background:linear-gradient(135deg,var(--gold-dark),var(--gold),var(--gold-light));
+    padding:4px;transform-style:preserve-3d;
+    transition:transform .08s ease-out;
+    box-shadow:0 0 60px rgba(201,168,76,.25),0 0 120px rgba(201,168,76,.1);
+  }
+  .profile-inner{
+    width:100%;height:100%;border-radius:50%;
+    background:var(--bg2);display:flex;align-items:center;justify-content:center;
+    overflow:hidden;font-size:6rem;
+    position:relative;
+  }
+  .profile-inner::after{
+    content:'';position:absolute;inset:0;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,rgba(201,168,76,.18),transparent 60%);
+  }
+  .profile-letter{
+    font-family:'Playfair Display',serif;font-size:5rem;font-weight:900;
+    color:var(--gold);line-height:1;
+    text-shadow:0 0 40px var(--gold);
+  }
+  .profile-orbit{
+    position:absolute;width:260px;height:260px;border-radius:50%;
+    border:1px solid rgba(201,168,76,.2);
+    animation:orbit-spin 8s linear infinite;
+    top:50%;left:50%;transform:translate(-50%,-50%);
+    pointer-events:none;
+  }
+  .orbit-dot{
+    position:absolute;top:-4px;left:50%;transform:translateX(-50%);
+    width:8px;height:8px;background:var(--gold);border-radius:50%;
+    box-shadow:0 0 12px var(--gold);
+  }
+  .profile-container{position:relative;display:inline-block;}
+
+  /* ─── SCROLL CTA ─── */
+  .scroll-cta{
+    margin-top:48px;display:flex;flex-direction:column;align-items:center;gap:8px;
+    opacity:0;animation:fadeUp .8s 1.2s forwards;
+  }
+  .scroll-line{width:1px;height:56px;background:linear-gradient(to bottom,var(--gold),transparent);animation:pulse 2s ease-in-out infinite;}
+  .scroll-label{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.2em;color:var(--text-dim);}
+
+  /* ─── ABOUT ─── */
+  #about{padding:120px 48px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;max-width:1200px;margin:0 auto;}
+  .about-label{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.3em;color:var(--gold);text-transform:uppercase;margin-bottom:16px;}
+  .about-heading{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3.2rem);font-weight:700;line-height:1.1;margin-bottom:24px;}
+  .about-text{color:var(--text-dim);font-size:1.1rem;line-height:1.8;margin-bottom:20px;}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:32px;}
+  .stat-box{
+    border:1px solid rgba(201,168,76,.2);padding:20px;border-radius:4px;
+    background:var(--surface);
+    transition:all .3s;
+  }
+  .stat-box:hover{border-color:var(--gold);transform:translateY(-4px);}
+  .stat-num{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900;color:var(--gold);}
+  .stat-label{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.15em;color:var(--text-dim);margin-top:4px;}
+  .about-visual{position:relative;display:flex;align-items:center;justify-content:center;}
+  #about-canvas{border-radius:12px;width:100%;max-width:400px;}
+
+  /* ─── SKILLS ─── */
+  #skills{padding:120px 48px;max-width:1200px;margin:0 auto;text-align:center;}
+  .section-label{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.3em;color:var(--gold);text-transform:uppercase;margin-bottom:12px;}
+  .section-heading{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3.2rem);font-weight:700;margin-bottom:60px;}
+  .skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px;}
+  .skill-card{
+    border:1px solid rgba(201,168,76,.15);
+    background:var(--surface);
+    padding:36px 24px;border-radius:8px;
+    transition:all .4s cubic-bezier(.25,.46,.45,.94);
+    cursor:default;position:relative;overflow:hidden;
+  }
+  .skill-card::before{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(135deg,var(--gold),transparent);
+    opacity:0;transition:opacity .4s;
+  }
+  .skill-card:hover{transform:translateY(-12px) scale(1.03);border-color:var(--gold);box-shadow:0 24px 60px rgba(201,168,76,.2);}
+  .skill-card:hover::before{opacity:.07;}
+  .skill-icon{font-size:2.8rem;margin-bottom:16px;filter:drop-shadow(0 0 12px var(--gold));}
+  .skill-name{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;margin-bottom:8px;}
+  .skill-desc{color:var(--text-dim);font-size:.9rem;line-height:1.6;}
+  .skill-bar-wrap{margin-top:16px;height:2px;background:rgba(201,168,76,.15);border-radius:2px;overflow:hidden;}
+  .skill-bar{height:100%;background:linear-gradient(to right,var(--gold),var(--gold-light));border-radius:2px;width:0;transition:width 1.2s cubic-bezier(.25,.46,.45,.94);}
+
+  /* ─── PORTFOLIO ─── */
+  #portfolio{padding:120px 48px;max-width:1400px;margin:0 auto;}
+  .portfolio-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:60px;}
+  .port-item{
+    aspect-ratio:4/3;border-radius:8px;
+    background:var(--surface);border:1px solid rgba(201,168,76,.15);
+    display:flex;align-items:center;justify-content:center;
+    position:relative;overflow:hidden;cursor:pointer;
+    transition:all .4s;
+  }
+  .port-item::after{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(to top,rgba(10,8,6,.9) 0%,transparent 60%);
+  }
+  .port-item:hover{transform:scale(1.02);border-color:var(--gold);box-shadow:0 20px 50px rgba(201,168,76,.15);}
+  .port-bg{position:absolute;inset:0;background:var(--bg2);}
+  .port-icon{font-size:3rem;z-index:1;position:relative;filter:drop-shadow(0 0 20px var(--gold));}
+  .port-label{
+    position:absolute;bottom:20px;left:20px;z-index:2;
+    font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:white;
+  }
+  .port-tag{
+    position:absolute;top:12px;right:12px;z-index:2;
+    font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.12em;
+    color:var(--gold);border:1px solid var(--gold);padding:3px 8px;border-radius:10px;
+    background:rgba(10,8,6,.7);
+  }
+
+  /* ─── CONTACT ─── */
+  #contact{padding:120px 48px;max-width:900px;margin:0 auto;text-align:center;}
+  .contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:60px;}
+  .contact-card{
+    padding:36px 24px;border:1px solid rgba(201,168,76,.2);
+    border-radius:8px;background:var(--surface);
+    text-decoration:none;color:var(--text);
+    transition:all .4s;display:flex;flex-direction:column;align-items:center;gap:12px;
+  }
+  .contact-card:hover{border-color:var(--gold);transform:translateY(-8px);box-shadow:0 20px 50px rgba(201,168,76,.15);}
+  .contact-icon{font-size:2.2rem;filter:drop-shadow(0 0 10px var(--gold));}
+  .contact-platform{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.15em;color:var(--gold);text-transform:uppercase;}
+  .contact-val{font-size:.95rem;color:var(--text-dim);word-break:break-all;}
+
+  /* ─── FOOTER ─── */
+  footer{
+    text-align:center;padding:40px;
+    font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.15em;
+    color:var(--text-dim);border-top:1px solid rgba(201,168,76,.1);
+    position:relative;z-index:2;
+  }
+
+  /* ─── DIVIDER ─── */
+  .divider{
+    width:60px;height:1px;background:var(--gold);
+    margin:0 auto 20px;
+  }
+
+  /* ─── FLOATING PARTICLES ─── */
+  .particle{
+    position:fixed;pointer-events:none;z-index:1;
+    width:3px;height:3px;background:var(--gold);border-radius:50%;
+    opacity:0;animation:particle-float linear infinite;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes pulse{0%,100%{opacity:.3;}50%{opacity:1;}}
+  @keyframes orbit-spin{from{transform:translate(-50%,-50%) rotate(0deg);}to{transform:translate(-50%,-50%) rotate(360deg);}}
+  @keyframes particle-float{
+    0%{opacity:0;transform:translateY(100vh) scale(0);}
+    10%{opacity:.6;}
+    90%{opacity:.4;}
+    100%{opacity:0;transform:translateY(-20px) scale(1);}
+  }
+  @keyframes glow-pulse{
+    0%,100%{box-shadow:0 0 20px rgba(201,168,76,.2);}
+    50%{box-shadow:0 0 60px rgba(201,168,76,.5);}
+  }
+
+  /* ─── REVEAL ─── */
+  .reveal{opacity:0;transform:translateY(40px);transition:all .8s cubic-bezier(.25,.46,.45,.94);}
+  .reveal.visible{opacity:1;transform:translateY(0);}
+
+  /* ─── GLITCH TEXT ─── */
+  .glitch{position:relative;}
+  .glitch::before,.glitch::after{
+    content:attr(data-text);position:absolute;top:0;left:0;width:100%;
+    background:transparent;-webkit-text-fill-color:var(--gold);opacity:0;
+  }
+  .glitch:hover::before{
+    clip:rect(44px,450px,56px,0);left:2px;opacity:.6;
+    animation:glitch1 .2s steps(2,end) .3s 2;
+    -webkit-text-fill-color:var(--gold-light);
+  }
+  .glitch:hover::after{
+    clip:rect(10px,450px,30px,0);left:-2px;opacity:.5;
+    animation:glitch2 .2s steps(2,end) .4s 2;
+    -webkit-text-fill-color:var(--gold-dark);
+  }
+  @keyframes glitch1{0%{clip:rect(20px,9999px,40px,0);}50%{clip:rect(80px,9999px,100px,0);}100%{clip:rect(50px,9999px,70px,0);}}
+  @keyframes glitch2{0%{clip:rect(60px,9999px,80px,0);}50%{clip:rect(10px,9999px,30px,0);}100%{clip:rect(90px,9999px,110px,0);}}
+
+  /* ─── RESPONSIVE ─── */
+  @media(max-width:900px){
+    #about{grid-template-columns:1fr;padding:80px 24px;}
+    .portfolio-grid{grid-template-columns:1fr 1fr;}
+    .contact-grid{grid-template-columns:1fr;}
+    nav{padding:14px 24px;}
+    .nav-links{gap:16px;}
+    #skills,#portfolio,#contact{padding:80px 24px;}
+  }
+  @media(max-width:600px){
+    .portfolio-grid{grid-template-columns:1fr;}
+    .nav-links{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Background Canvas -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- Navigation -->
+<nav>
+  <a class="nav-logo" href="#hero">S.S</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#portfolio">Work</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:16px;">
+    <div class="theme-switcher">
+      <div class="theme-dot dot-gold active" data-theme="" title="Gold"></div>
+      <div class="theme-dot dot-rose" data-theme="theme-rose" title="Rose"></div>
+      <div class="theme-dot dot-cyan" data-theme="theme-cyan" title="Cyan"></div>
+      <div class="theme-dot dot-violet" data-theme="theme-violet" title="Violet"></div>
+      <div class="theme-dot dot-lime" data-theme="theme-lime" title="Lime"></div>
+    </div>
+    <button class="music-btn" id="music-btn">♪ PLAY</button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section id="hero">
+  <p class="hero-eyebrow">✦ Creative Professional & Digital Architect ✦</p>
+  <h1 class="hero-name glitch" data-text="Sunaiha Sabir">Sunaiha Sabir</h1>
+  <p class="hero-tagline">Crafting digital experiences through creativity, technology & vision</p>
+  <div class="profile-container">
+    <div class="profile-wrap">
+      <div class="profile-card" id="profile-card">
+        <div class="profile-inner">
+          <span class="profile-letter">
+             <img src="profile.jpeg" width="100%" style="object-fit:contain ;" alt="">
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="profile-orbit"><div class="orbit-dot"></div></div>
+  </div>
+  <div class="scroll-cta">
+    <span class="scroll-label">Scroll to explore</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- About -->
+<section id="about">
+  <div class="reveal">
+    <p class="about-label">About Me</p>
+    <h2 class="about-heading">A Multi-Dimensional<br><em>Digital Creator</em></h2>
+    <p class="about-text">I am Sunaiha Sabir — a passionate creative professional at the intersection of technology and art. My work spans across video production, social media strategy, software development, and AI-powered automation.</p>
+    <p class="about-text">Every project I undertake is a fusion of analytical precision and creative intuition, delivering results that resonate, inspire, and perform.</p>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-num">5+</div><div class="stat-label">Skills Mastered</div></div>
+      <div class="stat-box"><div class="stat-num">∞</div><div class="stat-label">Creative Vision</div></div>
+      <div class="stat-box"><div class="stat-num">100%</div><div class="stat-label">Dedication</div></div>
+      <div class="stat-box"><div class="stat-num">24/7</div><div class="stat-label">Available</div></div>
+    </div>
+  </div>
+  <div class="about-visual reveal">
+    <canvas id="about-canvas" width="400" height="400"></canvas>
+  </div>
+</section>
+
+<!-- Skills -->
+<section id="skills">
+  <p class="section-label reveal">What I Do</p>
+  <h2 class="section-heading reveal">Areas of <em>Expertise</em></h2>
+  <div class="skills-grid">
+    <div class="skill-card reveal">
+      <div class="skill-icon">🎬</div>
+      <div class="skill-name">Video Editing</div>
+      <div class="skill-desc">Cinematic storytelling through precision cuts, color grading, and motion graphics.</div>
+      <div class="skill-bar-wrap"><div class="skill-bar" data-width="92"></div></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">📱</div>
+      <div class="skill-name">Social Media Manager</div>
+      <div class="skill-desc">Building brand identities and communities across all digital platforms.</div>
+      <div class="skill-bar-wrap"><div class="skill-bar" data-width="88"></div></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🎥</div>
+      <div class="skill-name">YouTuber</div>
+      <div class="skill-desc">Content creation, channel growth strategy, and audience engagement at scale.</div>
+      <div class="skill-bar-wrap"><div class="skill-bar" data-width="85"></div></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">💻</div>
+      <div class="skill-name">Software Developer</div>
+      <div class="skill-desc">Full-stack development with modern frameworks and cutting-edge technologies.</div>
+      <div class="skill-bar-wrap"><div class="skill-bar" data-width="90"></div></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🤖</div>
+      <div class="skill-name">AI Automation</div>
+      <div class="skill-desc">Designing intelligent workflows and automation systems powered by AI.</div>
+      <div class="skill-bar-wrap"><div class="skill-bar" data-width="87"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Portfolio -->
+<section id="portfolio">
+  <div style="text-align:center">
+    <p class="section-label reveal">Featured Work</p>
+    <h2 class="section-heading reveal">Creative <em>Portfolio</em></h2>
+  </div>
+  <div class="portfolio-grid">
+    <div class="port-item reveal"><div class="port-bg" style="background:linear-gradient(135deg,#1a0e05,#2d1a0a)"></div><div class="port-icon">🎬</div><div class="port-label">Cinematic Reel 2024</div><div class="port-tag">VIDEO</div></div>
+    <div class="port-item reveal"><div class="port-bg" style="background:linear-gradient(135deg,#050a1a,#0a1a2d)"></div><div class="port-icon">📊</div><div class="port-label">Brand Campaign</div><div class="port-tag">SOCIAL</div></div>
+    <div class="port-item reveal"><div class="port-bg" style="background:linear-gradient(135deg,#0d1a05,#1a2d0a)"></div><div class="port-icon">🤖</div><div class="port-label">AI Workflow System</div><div class="port-tag">AUTOMATION</div></div>
+    <div class="port-item reveal"><div class="port-bg" style="background:linear-gradient(135deg,#1a0a1a,#2d0a2d)"></div><div class="port-icon">💻</div><div class="port-label">Web Application</div><div class="port-tag">DEV</div></div>
+    <div class="port-item reveal"><div class="port-bg" style="background:linear-gradient(135deg,#1a1505,#2d240a)"></div><div class="port-icon">📱</div><div class="port-label">YouTube Channel</div><div class="port-tag">CONTENT</div></div>
+    <div class="port-item reveal"><div class="port-bg" style="background:linear-gradient(135deg,#0a1a1a,#0a2d2d)"></div><div class="port-icon">✨</div><div class="port-label">Digital Strategy</div><div class="port-tag">STRATEGY</div></div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact">
+  <p class="section-label reveal">Get In Touch</p>
+  <h2 class="section-heading reveal">Let's <em>Collaborate</em></h2>
+  <div class="divider reveal"></div>
+  <p class="reveal" style="color:var(--text-dim);font-size:1.1rem;max-width:500px;margin:0 auto 40px;line-height:1.8;">Ready to bring your vision to life? I'd love to hear about your project.</p>
+  <div class="contact-grid reveal">
+    <a class="contact-card" href="https://facebook.com/sunaiha.sabir" target="_blank">
+      <div class="contact-icon">📘</div>
+      <div class="contact-platform">Facebook</div>
+      <div class="contact-val">sunaiha.sabir</div>
+    </a>
+    <a class="contact-card" href="mailto:sunaihasabir@gmail.com">
+      <div class="contact-icon">✉️</div>
+      <div class="contact-platform">Email</div>
+      <div class="contact-val">sunaihasabir@gmail.com</div>
+    </a>
+    <a class="contact-card" href="https://wa.me/923262510628" target="_blank">
+      <div class="contact-icon">💬</div>
+      <div class="contact-platform">WhatsApp</div>
+      <div class="contact-val">+92 326 2510628</div>
+    </a>
+  </div>
+</section>
+
+<footer>
+  <p>© 2024 Sunaiha Sabir — Crafted with passion & precision ✦</p>
+</footer>
+
+<!-- Hidden audio -->
+<audio id="bg-music" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// ═══════════════════════════════════════════
+// CURSOR
+// ═══════════════════════════════════════════
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cursor.style.left=mx+'px';cursor.style.top=my+'px';
+});
+function lerpCursor(){
+  rx+=(mx-rx)*.12;ry+=(my-ry)*.12;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(lerpCursor);
+}lerpCursor();
+document.querySelectorAll('a,button,.skill-card,.port-item,.theme-dot').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.transform='translate(-50%,-50%) scale(1.8)';ring.style.borderColor='var(--gold)';});
+  el.addEventListener('mouseleave',()=>{ring.style.transform='translate(-50%,-50%) scale(1)';});
+});
+
+// ═══════════════════════════════════════════
+// THREE.JS BACKGROUND
+// ═══════════════════════════════════════════
+const bgCanvas = document.getElementById('bg-canvas');
+const renderer = new THREE.WebGLRenderer({canvas:bgCanvas,antialias:true,alpha:true});
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth,window.innerHeight);
+
+const scene  = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,.1,1000);
+camera.position.z=5;
+
+// Particle system
+const particleCount=2000;
+const positions=new Float32Array(particleCount*3);
+const colors=new Float32Array(particleCount*3);
+for(let i=0;i<particleCount;i++){
+  positions[i*3]  =(Math.random()-0.5)*30;
+  positions[i*3+1]=(Math.random()-0.5)*30;
+  positions[i*3+2]=(Math.random()-0.5)*20;
+  const g=0.4+Math.random()*0.4;
+  colors[i*3]=g*0.9;colors[i*3+1]=g*0.7;colors[i*3+2]=g*0.2;
+}
+const pGeo=new THREE.BufferGeometry();
+pGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+pGeo.setAttribute('color',   new THREE.BufferAttribute(colors,3));
+const pMat=new THREE.PointsMaterial({size:.06,vertexColors:true,transparent:true,opacity:.7});
+const particles=new THREE.Points(pGeo,pMat);
+scene.add(particles);
+
+// DNA helix
+const helixGroup=new THREE.Group();
+for(let i=0;i<120;i++){
+  const t=i/120*Math.PI*8;
+  const geo=new THREE.SphereGeometry(.045,8,8);
+  const mat=new THREE.MeshBasicMaterial({color:0xc9a84c,transparent:true,opacity:.5});
+  const s1=new THREE.Mesh(geo,mat);
+  const s2=new THREE.Mesh(geo,mat.clone());
+  s1.position.set(Math.cos(t)*1.2,i*.08-4.8,Math.sin(t)*1.2);
+  s2.position.set(Math.cos(t+Math.PI)*1.2,i*.08-4.8,Math.sin(t+Math.PI)*1.2);
+  if(i%8===0){
+    const linGeo=new THREE.BufferGeometry().setFromPoints([s1.position.clone(),s2.position.clone()]);
+    const linMat=new THREE.LineBasicMaterial({color:0xc9a84c,transparent:true,opacity:.25});
+    helixGroup.add(new THREE.Line(linGeo,linMat));
+  }
+  helixGroup.add(s1,s2);
+}
+helixGroup.position.set(-4,0,0);
+scene.add(helixGroup);
+
+// Geometric rings
+const rings=[];
+for(let i=0;i<4;i++){
+  const rGeo=new THREE.TorusGeometry(1.5+i*.8,.015,8,80);
+  const rMat=new THREE.MeshBasicMaterial({color:0xc9a84c,transparent:true,opacity:.15-i*.02});
+  const ring3=new THREE.Mesh(rGeo,rMat);
+  ring3.rotation.x=Math.random()*Math.PI;
+  ring3.rotation.y=Math.random()*Math.PI;
+  ring3.position.set(3,0,0);
+  scene.add(ring3);rings.push(ring3);
+}
+
+// Icosahedron
+const icoGeo=new THREE.IcosahedronGeometry(1.2,1);
+const icoMat=new THREE.MeshBasicMaterial({color:0xc9a84c,wireframe:true,transparent:true,opacity:.12});
+const ico=new THREE.Mesh(icoGeo,icoMat);
+ico.position.set(3,0,0);
+scene.add(ico);
+
+let mouseX=0,mouseY=0;
+document.addEventListener('mousemove',e=>{
+  mouseX=(e.clientX/window.innerWidth-.5)*2;
+  mouseY=-(e.clientY/window.innerHeight-.5)*2;
+});
+
+function animateBg(){
+  requestAnimationFrame(animateBg);
+  const t=Date.now()*.001;
+  particles.rotation.y=t*.03;
+  particles.rotation.x=t*.01;
+  helixGroup.rotation.y=t*.3;
+  rings.forEach((r,i)=>{r.rotation.x+=.003+i*.001;r.rotation.z+=.002;});
+  ico.rotation.x=t*.3;ico.rotation.y=t*.4;
+  camera.position.x+=(mouseX*1.5-camera.position.x)*.04;
+  camera.position.y+=(mouseY*1-camera.position.y)*.04;
+  camera.lookAt(scene.position);
+  renderer.render(scene,camera);
+}animateBg();
+
+window.addEventListener('resize',()=>{
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+// ═══════════════════════════════════════════
+// PROFILE CARD 3D TILT
+// ═══════════════════════════════════════════
+const card=document.getElementById('profile-card');
+const cardWrap=card.parentElement;
+cardWrap.addEventListener('mousemove',e=>{
+  const rect=cardWrap.getBoundingClientRect();
+  const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+  const dx=e.clientX-cx,dy=e.clientY-cy;
+  const rx2=dy/rect.height*30,ry2=-dx/rect.width*30;
+  card.style.transform=`rotateX(${rx2}deg) rotateY(${ry2}deg) scale(1.05)`;
+});
+cardWrap.addEventListener('mouseleave',()=>{card.style.transform='rotateX(0) rotateY(0) scale(1)';});
+
+// ═══════════════════════════════════════════
+// ABOUT CANVAS – ROTATING POLYHEDRON
+// ═══════════════════════════════════════════
+(function(){
+  const c=document.getElementById('about-canvas');
+  const rend=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});
+  rend.setPixelRatio(window.devicePixelRatio);rend.setSize(400,400);
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.1,100);
+  cam.position.z=3;
+
+  const dodGeo=new THREE.DodecahedronGeometry(1.2,0);
+  const dodMat=new THREE.MeshBasicMaterial({color:0xc9a84c,wireframe:true,transparent:true,opacity:.4});
+  const dod=new THREE.Mesh(dodGeo,dodMat);sc.add(dod);
+
+  const innerGeo=new THREE.OctahedronGeometry(.7,0);
+  const innerMat=new THREE.MeshBasicMaterial({color:0xe8c87a,wireframe:true,transparent:true,opacity:.3});
+  const inner=new THREE.Mesh(innerGeo,innerMat);sc.add(inner);
+
+  const pts2=[];
+  for(let i=0;i<600;i++){
+    pts2.push((Math.random()-.5)*6,(Math.random()-.5)*6,(Math.random()-.5)*6);
+  }
+  const pGeo2=new THREE.BufferGeometry();
+  pGeo2.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pts2),3));
+  const pMat2=new THREE.PointsMaterial({color:0xc9a84c,size:.04,transparent:true,opacity:.5});
+  sc.add(new THREE.Points(pGeo2,pMat2));
+
+  function anim(){
+    requestAnimationFrame(anim);
+    dod.rotation.x+=.006;dod.rotation.y+=.008;
+    inner.rotation.x-=.01;inner.rotation.z+=.006;
+    rend.render(sc,cam);
+  }anim();
+})();
+
+// ═══════════════════════════════════════════
+// MUSIC
+// ═══════════════════════════════════════════
+const audio=document.getElementById('bg-music');
+const btn=document.getElementById('music-btn');
+let playing=false;
+btn.addEventListener('click',()=>{
+  if(playing){audio.pause();btn.textContent='♪ PLAY';}
+  else{audio.play().catch(()=>{});btn.textContent='♪ PAUSE';}
+  playing=!playing;
+});
+
+// ═══════════════════════════════════════════
+// THEME SWITCHER
+// ═══════════════════════════════════════════
+const themes=['theme-rose','theme-cyan','theme-violet','theme-lime'];
+document.querySelectorAll('.theme-dot').forEach(dot=>{
+  dot.addEventListener('click',()=>{
+    document.querySelectorAll('.theme-dot').forEach(d=>d.classList.remove('active'));
+    dot.classList.add('active');
+    themes.forEach(t=>document.body.classList.remove(t));
+    const th=dot.dataset.theme;
+    if(th)document.body.classList.add(th);
+  });
+});
+
+// ═══════════════════════════════════════════
+// SCROLL REVEAL
+// ═══════════════════════════════════════════
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting){
+      setTimeout(()=>e.target.classList.add('visible'),i*80);
+      // animate skill bars
+      e.target.querySelectorAll('.skill-bar').forEach(bar=>{
+        bar.style.width=bar.dataset.width+'%';
+      });
+    }
+  });
+},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+// ═══════════════════════════════════════════
+// FLOATING PARTICLES (DOM)
+// ═══════════════════════════════════════════
+for(let i=0;i<18;i++){
+  const p=document.createElement('div');
+  p.className='particle';
+  p.style.left=Math.random()*100+'vw';
+  p.style.animationDuration=(8+Math.random()*14)+'s';
+  p.style.animationDelay=(Math.random()*10)+'s';
+  p.style.width=p.style.height=(1+Math.random()*3)+'px';
+  p.style.opacity='0';
+  document.body.appendChild(p);
+}
+
+// ═══════════════════════════════════════════
+// CURSOR TRAIL
+// ═══════════════════════════════════════════
+const trail=[];
+for(let i=0;i<12;i++){
+  const t=document.createElement('div');
+  t.style.cssText=`position:fixed;width:${3+i*.5}px;height:${3+i*.5}px;border-radius:50%;background:var(--gold);pointer-events:none;z-index:9997;transform:translate(-50%,-50%);opacity:${.6-i*.05};transition:all ${.05+i*.02}s;mix-blend-mode:screen;`;
+  document.body.appendChild(t);trail.push({el:t,x:0,y:0});
+}
+document.addEventListener('mousemove',e=>{
+  trail.forEach((dot,i)=>{
+    setTimeout(()=>{dot.el.style.left=e.clientX+'px';dot.el.style.top=e.clientY+'px';},i*18);
+  });
+});
+
+// ═══════════════════════════════════════════
+// SECTION ACTIVE NAV
+// ═══════════════════════════════════════════
+const sections=document.querySelectorAll('section[id]');
+window.addEventListener('scroll',()=>{
+  let cur='';
+  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-200)cur=s.id;});
+  document.querySelectorAll('.nav-links a').forEach(a=>{
+    a.style.color=a.getAttribute('href')==='#'+cur?'var(--gold)':'var(--text-dim)';
+  });
+});
+</script>
+</body>
+</html>
